@@ -31,35 +31,10 @@ def download_url_to_file_fake_request(url, dst):
     """
     Download object at the given URL to a local path, using browser-like HTTP GET request.
     """
-
-    import requests
-    from tqdm import tqdm
-
-    # Imitate Chrome browser
-    headers = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_6) "
-                                "AppleWebKit/537.36 (KHTML, like Gecko) "
-                                "Chrome/76.0.3809.132 Safari/537.36"}
-
-    with requests.get(url, headers=headers, stream=True) as r:
-        r.raise_for_status()
-        with open(dst, 'wb') as f:
-            for chunk in tqdm(r.iter_content(chunk_size=8192)):
-                f.write(chunk)
+    pass
 
 def load_statedict_from_online(name="fc6"):
-    torchhome = torch.hub._get_torch_home()
-    ckpthome = join(torchhome, "checkpoints")
-    os.makedirs(ckpthome, exist_ok=True)
-    filepath = join(ckpthome, "upconvGAN_%s.pt"%name)
-    if not os.path.exists(filepath):
-        print("Downloading %s"%model_urls[name])
-        download_url_to_file_fake_request(model_urls[name], filepath)
-
-        # this is blocked by onedrive
-        #torch.hub.download_url_to_file(model_urls[name], filepath, hash_prefix=None,
-        #                           progress=True)
-    SD = torch.load(filepath)
-    return SD
+    pass
 
 
 class View(nn.Module):
@@ -67,7 +42,7 @@ class View(nn.Module):
         super(View, self).__init__()
         self.shape = shape
     def forward(self, input):
-        return input.view(*self.shape)
+        pass
 
 
 RGB_mean = torch.tensor([123.0, 117.0, 104.0])
@@ -179,8 +154,7 @@ class upconvGAN(nn.Module):
         self.G.requires_grad_(False)
 
     def forward(self, x):
-        return self.G(x)[:, [2, 1, 0], :, :]
+        pass
 
     def visualize(self, x, scale=1.0):
-        raw = self.G(x)[:, [2, 1, 0], :, :]
-        return torch.clamp(raw + RGB_mean.to(raw.device), 0, 255.0) / 255.0 * scale
+        pass

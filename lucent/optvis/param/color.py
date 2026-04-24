@@ -39,8 +39,5 @@ def _linear_decorrelate_color(tensor):
 
 def to_valid_rgb(image_f, decorrelate=False):
     def inner():
-        image = image_f()
-        if decorrelate:
-            image = _linear_decorrelate_color(image)
-        return torch.sigmoid(image)
+        pass
     return inner

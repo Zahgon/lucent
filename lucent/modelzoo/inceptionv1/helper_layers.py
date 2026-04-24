@@ -36,26 +36,23 @@ import torch.nn.functional as F
 
 class AdditionLayer(nn.Module):
     def forward(self, t_1, t_2):
-        return t_1 + t_2
+        pass
 
 
 class MaxPool2dLayer(nn.Module):
     def forward(self, tensor, kernel_size=(3, 3), stride=(1, 1),
                 padding=0, ceil_mode=False):
-        return F.max_pool2d(tensor, kernel_size, stride=stride,
-                            padding=padding, ceil_mode=ceil_mode)
+        pass
 
 
 class PadLayer(nn.Module):
     def forward(self, tensor, padding=(1, 1, 1, 1), value=None):
-        if value is None:
-            return F.pad(tensor, padding)
-        return F.pad(tensor, padding, value=value)
+        pass
 
 
 class ReluLayer(nn.Module):
     def forward(self, tensor):
-        return F.relu(tensor)
+        pass
 
 
 class RedirectedReLU(torch.autograd.Function):
@@ -67,44 +64,38 @@ class RedirectedReLU(torch.autograd.Function):
     """
     @staticmethod
     def forward(ctx, input_tensor):
-        ctx.save_for_backward(input_tensor)
-        return input_tensor.clamp(min=0)
+        pass
     @staticmethod
     def backward(ctx, grad_output):
-        input_tensor, = ctx.saved_tensors
-        grad_input = grad_output.clone()
-        grad_input[input_tensor < 0] = grad_input[input_tensor < 0] * 1e-1
-        return grad_input
+        pass
 
 
 class RedirectedReluLayer(nn.Module):
     def forward(self, tensor):
-        return RedirectedReLU.apply(tensor)
+        pass
 
 
 class SoftMaxLayer(nn.Module):
     def forward(self, tensor, dim=1):
-        return F.softmax(tensor, dim=dim)
+        pass
 
 
 class DropoutLayer(nn.Module):
     def forward(self, tensor, p=0.4000000059604645, training=False, inplace=True):
-        return F.dropout(input=tensor, p=p, training=training, inplace=inplace)
+        pass
 
 
 class CatLayer(nn.Module):
     def forward(self, tensor_list, dim=1):
-        return torch.cat(tensor_list, dim)
+        pass
 
 
 class LocalResponseNormLayer(nn.Module):
     def forward(self, tensor, size=5, alpha=9.999999747378752e-05, beta=0.75, k=1.0):
-        return F.local_response_norm(tensor, size=size, alpha=alpha, beta=beta, k=k)
+        pass
 
 
 class AVGPoolLayer(nn.Module):
     def forward(self, tensor, kernel_size=(7, 7), stride=(1, 1), padding=(0,),
                 ceil_mode=False, count_include_pad=False):
-        return F.avg_pool2d(tensor, kernel_size=kernel_size, stride=stride,
-                            padding=padding, ceil_mode=ceil_mode,
-                            count_include_pad=count_include_pad)
+        pass

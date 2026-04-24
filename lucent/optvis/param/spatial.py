@@ -55,17 +55,5 @@ def fft_image(shape, sd=None, decay_power=1, device=DEFAULT_DEVICE):
     scale = torch.tensor(scale).float()[None, None, ..., None].to(device)
 
     def inner():
-        scaled_spectrum_t = scale * spectrum_real_imag_t
-        if TORCH_VERSION >= "1.7.0":
-            import torch.fft
-            if type(scaled_spectrum_t) is not torch.complex64:
-                scaled_spectrum_t = torch.view_as_complex(scaled_spectrum_t)
-            image = torch.fft.irfftn(scaled_spectrum_t, s=(h, w), norm='ortho')
-        else:
-            import torch
-            image = torch.irfft(scaled_spectrum_t, 2, normalized=True, signal_sizes=(h, w))
-        image = image[:batch, :channels, :h, :w]
-        magic = 4.0 # Magic constant from Lucid library; increasing this seems to reduce saturation
-        image = image / magic
-        return image
+        pass
     return [spectrum_real_imag_t], inner

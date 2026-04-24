@@ -88,12 +88,10 @@ class ChannelReducer(object):
         return new_flat.reshape(shape)
 
     def fit(self, acts):
-        self._is_fit = True
-        return ChannelReducer._apply_flat(self._reducer.fit, acts)
+        pass
 
     def fit_transform(self, acts):
-        self._is_fit = True
-        return ChannelReducer._apply_flat(self._reducer.fit_transform, acts)
+        pass
 
     def transform(self, acts):
         return ChannelReducer._apply_flat(self._reducer.transform, acts)

@@ -45,12 +45,7 @@ class Objective():
 
     @staticmethod
     def sum(objs):
-        objective_func = lambda T: sum([obj(T) for obj in objs])
-        descriptions = [obj.description for obj in objs]
-        description = "Sum(" + " +\n".join(descriptions) + ")"
-        names = [obj.name for obj in objs]
-        name = ", ".join(names)
-        return Objective(objective_func, name=name, description=description)
+        pass
 
     def __neg__(self):
         return -1 * self
@@ -83,16 +78,12 @@ class Objective():
 def wrap_objective():
     @decorator
     def inner(func, *args, **kwds):
-        objective_func = func(*args, **kwds)
-        objective_name = func.__name__
-        args_str = " [" + ", ".join([_make_arg_str(arg) for arg in args]) + "]"
-        description = objective_name.title() + args_str
-        return Objective(objective_func, objective_name, description)
+        pass
     return inner
 
 
 def handle_batch(batch=None):
-    return lambda f: lambda model: f(_T_handle_batch(model, batch=batch))
+    pass
 
 
 @wrap_objective()
@@ -115,59 +106,32 @@ def neuron(layer, n_channel, x=None, y=None, batch=None):
                                       +---+---+---+---+
 
     """
-    @handle_batch(batch)
-    def inner(model):
-        layer_t = model(layer)
-        layer_t = _extract_act_pos(layer_t, x, y)
-        return -layer_t[:, n_channel].mean()
-    return inner
+    pass
 
 
 @wrap_objective()
 def channel(layer, n_channel, batch=None):
     """Visualize a single channel"""
-    @handle_batch(batch)
-    def inner(model):
-        return -model(layer)[:, n_channel].mean()
-    return inner
+    pass
 
 @wrap_objective()
 def neuron_weight(layer, weight, x=None, y=None, batch=None):
     """ Linearly weighted channel activation at one location as objective
     weight: a torch Tensor vector same length as channel.
     """
-    @handle_batch(batch)
-    def inner(model):
-        layer_t = model(layer)
-        layer_t = _extract_act_pos(layer_t, x, y)
-        if weight is None:
-            return -layer_t.mean()
-        else:
-            return -(layer_t.squeeze() * weight).mean()
-    return inner
+    pass
 
 @wrap_objective()
 def channel_weight(layer, weight, batch=None):
     """ Linearly weighted channel activation as objective
     weight: a torch Tensor vector same length as channel. """
-    @handle_batch(batch)
-    def inner(model):
-        layer_t = model(layer)
-        return -(layer_t * weight.view(1, -1, 1, 1)).mean()
-    return inner
+    pass
 
 @wrap_objective()
 def localgroup_weight(layer, weight=None, x=None, y=None, wx=1, wy=1, batch=None):
     """ Linearly weighted channel activation around some spot as objective
     weight: a torch Tensor vector same length as channel. """
-    @handle_batch(batch)
-    def inner(model):
-        layer_t = model(layer)
-        if weight is None:
-            return -(layer_t[:, :, y:y + wy, x:x + wx]).mean()
-        else:
-            return -(layer_t[:, :, y:y + wy, x:x + wx] * weight.view(1, -1, 1, 1)).mean()
-    return inner
+    pass
 
 @wrap_objective()
 def direction(layer, direction, batch=None):
@@ -186,13 +150,7 @@ def direction(layer, direction, batch=None):
         Objective
 
     """
-
-    @handle_batch(batch)
-    def inner(model):
-        return -torch.nn.CosineSimilarity(dim=1)(direction.reshape(
-            (1, -1, 1, 1)), model(layer)).mean()
-
-    return inner
+    pass
 
 
 @wrap_objective()
@@ -218,28 +176,11 @@ def direction_neuron(layer,
         Objective
 
     """
-
-    @handle_batch(batch)
-    def inner(model):
-        # breakpoint()
-        layer_t = model(layer)
-        layer_t = _extract_act_pos(layer_t, x, y)
-        return -torch.nn.CosineSimilarity(dim=1)(direction.reshape(
-            (1, -1, 1, 1)), layer_t).mean()
-
-    return inner
+    pass
 
 
 def _torch_blur(tensor, out_c=3):
-    depth = tensor.shape[1]
-    weight = np.zeros([depth, depth, out_c, out_c])
-    for ch in range(depth):
-        weight_ch = weight[ch, ch, :, :]
-        weight_ch[ :  ,  :  ] = 0.5
-        weight_ch[1:-1, 1:-1] = 1.0
-    weight_t = torch.tensor(weight).float().to(tensor.device)
-    conv_f = lambda t: F.conv2d(t, weight_t, None, 1, 1)
-    return conv_f(tensor) / conv_f(torch.ones_like(tensor))
+    pass
 
 
 @wrap_objective()
@@ -250,12 +191,7 @@ def blur_input_each_step():
     An operation that was used in early feature visualization work.
     See Nguyen, et al., 2015.
     """
-    def inner(T):
-        t_input = T("input")
-        with torch.no_grad():
-            t_input_blurred = _torch_blur(t_input)
-        return -0.5*torch.sum((t_input - t_input_blurred)**2)
-    return inner
+    pass
 
 
 @wrap_objective()
@@ -271,17 +207,7 @@ def channel_interpolate(layer1, n_channel1, layer2, n_channel2):
     Returns:
         Objective
     """
-    def inner(model):
-        batch_n = list(model(layer1).shape)[0]
-        arr1 = model(layer1)[:, n_channel1]
-        arr2 = model(layer2)[:, n_channel2]
-        weights = np.arange(batch_n) / (batch_n - 1)
-        sum_loss = 0
-        for n in range(batch_n):
-            sum_loss -= (1 - weights[n]) * arr1[n].mean()
-            sum_loss -= weights[n] * arr2[n].mean()
-        return sum_loss
-    return inner
+    pass
 
 
 @wrap_objective()
@@ -301,17 +227,7 @@ def alignment(layer, decay_ratio=2):
     Returns:
         Objective.
     """
-    def inner(model):
-        batch_n = list(model(layer).shape)[0]
-        layer_t = model(layer)
-        accum = 0
-        for d in [1, 2, 3, 4]:
-            for i in range(batch_n - d):
-                a, b = i, i + d
-                arr_a, arr_b = layer_t[a], layer_t[b]
-                accum += ((arr_a - arr_b) ** 2).mean() / decay_ratio ** float(d)
-        return accum
-    return inner
+    pass
 
 
 @wrap_objective()
@@ -333,16 +249,7 @@ def diversity(layer):
     Returns:
         Objective.
     """
-    def inner(model):
-        layer_t = model(layer)
-        batch, channels, _, _ = layer_t.shape
-        flattened = layer_t.view(batch, channels, -1)
-        grams = torch.matmul(flattened, torch.transpose(flattened, 1, 2))
-        grams = F.normalize(grams, p=2, dim=(1, 2))
-        return -sum([ sum([ (grams[i]*grams[j]).sum()
-               for j in range(batch) if j != i])
-               for i in range(batch)]) / batch
-    return inner
+    pass
 
 
 def as_objective(obj):
@@ -357,11 +264,4 @@ def as_objective(obj):
     Returns:
         Objective
     """
-    if isinstance(obj, Objective):
-        return obj
-    if callable(obj):
-        return obj
-    if isinstance(obj, str):
-        layer, chn = obj.split(":")
-        layer, chn = layer.strip(), int(chn)
-        return channel(layer, chn)
+    pass
